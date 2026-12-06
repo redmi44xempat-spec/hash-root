@@ -1,0 +1,9 @@
+# resume / logs / potfiles / editor junk
+*.pos
+*.log
+*.pot
+*.tmp
+__pycache__/
+*.pyc
+.VSCode
+.idea

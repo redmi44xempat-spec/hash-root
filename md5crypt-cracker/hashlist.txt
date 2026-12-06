@@ -1,0 +1,7 @@
+# WMC181 root hashes — REAL only (verified byte-exact from firmware, 2026-12-06).
+# hashcat mode 500 (md5crypt, $1$)
+# 1 = rootfs-20210709 (router LIVE) — PRIMARY
+# 2 = rootfs-20210511
+# (vB3B transposed hash intentionally omitted: not present in any firmware)
+$1$KLL5TRjN$AZbUdF6xQFB9AhRG7Bv3B.
+$1$3C/i/pt4$0BuAGP61nFdfgYMN93n5p.

@@ -1,26 +1,44 @@
 # md5crypt ($1$) cracker — WMC181 root password
 
-Target hash (root console, WMC181 CMCC Android/CMCC firmware):
+Target hashes (verified byte-exact from firmware `etc/passwd`, 2026-12-06):
 
-```
-$1$KLL5TRjN$AZbUdF6xQFB9AhRG7vB3B.
+| build | hash | status |
+|-------|------|--------|
+| **20210709 (router LIVE)** | `$1$KLL5TRjN$AZbUdF6xQFB9AhRG7Bv3B.` | primary |
+| 20210511 | `$1$3C/i/pt4$0BuAGP61nFdfgYMN93n5p.` | secondary |
+
+> NOTE: a `…AhRG7vB3B.` (transposed `Bv`) variant appears in earlier notes but
+> was **not** found in any firmware — it is excluded. Salt `KLL5TRjN`.
+> All dictionaries (rockyou, CN, derivations) returned 0 hits; **6× `?l`
+> (26⁶=308M) is now fully exhausted = 0 hits** → the password is ≥7 chars,
+> most likely lowercase / mixed — that is exactly the GPU zone.
+
+## Quickstart — GPU in 3 commands (RTX 3090 / any NVIDIA, Ubuntu)
+
+```bash
+git clone https://github.com/redmi44xempat-spec/hash-root
+cd hash-root
+bash md5crypt-cracker/crack-gpu.sh
 ```
 
-Salt: `KLL5TRjN`. All dictionaries (rockyou, CN, derivations) returned 0 hits —
-the likely password is a random 8-char lowercase string (patterns seen on the
-device: web `k6d3k8*`, WiFi `a4c7m7q2*`).
+`crack-gpu.sh` automatically: checks NVIDIA driver/OpenCL → installs hashcat
+(apt, else builds from source) → benchmarks mode 500 → runs `?l`×7 → `?l`×8 →
+mixed masks against **both** real hashes, writing results to
+`/tmp/wmc181_md5crypt.pot`. Logo & status snapshot on the console.
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `brute_md5crypt2.py`   | **optimized** cracker (CPU native-C + GPU hashcat) — recommended |
-| `crack-cpu.sh`         | one-shot runner: wordlists → short masks → 8-char; just run it |
+| `crack-gpu.sh`         | **one-shot GPU runner (recommended)** — clone → run → answer |
+| `crack-cpu.sh`         | one-shot CPU runner: wordlists → short masks (no GPU needed) |
+| `brute_md5crypt2.py`   | optimized cracker (CPU native-C + GPU hashcat) |
 | `brute_md5crypt.py`    | simpler pure-Python cracker (fallback, ~220 H/s/core) |
 | `brute_md5crypt_onefile.py` | pure-Python one-file (easiest to paste into moLab/marimo) |
 | `md5crypt.py`          | verified pure-Python MD5-crypt core |
 | `md5c2.c`              | native C backend source (embedded in brute_md5crypt2.py) |
-| `root.hash`            | the target hash (passwd line) |
+| `root.hash`            | target hash #1 (passwd line) |
+| `hashlist.txt`         | both real hashes for hashcat / crack-gpu.sh |
 
 The MD5-crypt implementation was verified **byte-for-byte** against:
 `openssl passwd -1`, passlib, and the canonical FreeBSD md5crypt.c structure.
@@ -74,6 +92,16 @@ With `brute_md5crypt2.py`'s native backend (~3.2–5k H/s/core):
 - **`?l`×8 = 26⁸ ≈ 2.08e11 → CPU (even native-C): WEEKS.** Use `--hashcat`
   (GPU): at ~106 MH/s it completes in ~33 min of runtime. On the moLab
   sandbox, remember the burst-idle governor if the GPU stays at 100%.
+
+Expected GPU ETA (mode 500, ~100 MH/s — RTX 3090 class):
+
+| mask | space | ETA |
+|------|-------|-----|
+| `?l`×7 | 8.0e9 | ~1.5 min |
+| 6L1D | 3.1e9 | ~0.5 min |
+| `?l`×8 | 2.1e11 | ~33 min |
+| 6L2D | 3.1e10 | ~5 min |
+| 7L1D | 8.0e10 | ~13 min |
 
 ## Resume & output
 
