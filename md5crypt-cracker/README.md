@@ -148,7 +148,7 @@ python3 brute_md5crypt2.py --hashcat -m '?l?l?l?l?l?l?l?l'
 Manual hashcat on the sandbox (proven ~106 MH/s on the RTX PRO 6000):
 
 ```bash
-hashcat -m 500 -a 3 '$1$KLL5TRjN$AZbUdF6xQFB9AhRG7vB3B.' '?l?l?l?l?l?l?l?l' \
+hashcat -m 500 -a 3 '$1$KLL5TRjN$AZbUdF6xQFB9AhRG7Bv3B.' '?l?l?l?l?l?l?l?l' \
   --potfile-path=/tmp/hashcat.pot --status --status-timer 15 -w 2
 ```
 

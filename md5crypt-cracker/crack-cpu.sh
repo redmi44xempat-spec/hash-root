@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # crack-cpu.sh — run the optimized md5crypt cracker on the WMC181 root hash, CPU first.
-# Objective: root password of $1$KLL5TRjN$AZbUdF6xQFB9AhRG7vB3B.
+# Objective: root password of $1$KLL5TRjN$AZbUdF6xQFB9AhRG7Bv3B.
 #
 # Strategy (checks in order, each resumable):
 #   1. wordlists already on disk
@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 JOBS="${1:-$(nproc)}"
-HASH='$1$KLL5TRjN$AZbUdF6xQFB9AhRG7vB3B.'
+HASH='$1$KLL5TRjN$AZbUdF6xQFB9AhRG7Bv3B.'
 PY="python3 brute_md5crypt2.py"
 
 echo "== md5crypt cracker (CPU) — WMC181 root =="

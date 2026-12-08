@@ -98,7 +98,7 @@ def md5_crypt(password: str | bytes, salt: str | bytes) -> str:
 # target / mask helpers
 # ---------------------------------------------------------------------------
 
-DEFAULT_HASH = "$1$KLL5TRjN$AZbUdF6xQFB9AhRG7vB3B."  # WMC181 CMCC root
+DEFAULT_HASH = "$1$KLL5TRjN$AZbUdF6xQFB9AhRG7Bv3B."  # WMC181 CMCC root
 CHARSETS = {
     "?l": "abcdefghijklmnopqrstuvwxyz",
     "?u": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
