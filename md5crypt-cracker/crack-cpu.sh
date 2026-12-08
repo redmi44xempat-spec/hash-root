@@ -56,6 +56,20 @@ for m in "${muscle[@]}"; do
   $PY --hash "$HASH" -m "$m" -j "$JOBS" && { echo "FOUND-IN-MASK $m"; exit 0; } || true
 done
 
+# --- CMCC vendor charset (?1 = lowercase+digits) --------------------------
+# observed patterns: web k6d3npxa, wifi a4c7m7q2  => lowercase+digit mixes
+C1='abcdefghijklmnopqrstuvwxyz0123456789'
+cmcc_muscle=(
+  '?1?1?1?1?1?1?1'        # 7 L+D   (5.0e10)
+  '?l?d?l?d?l?l?l?l'      # exact k6d3npxa shape (4.6e9)
+  '?l?d?l?d?l?d?l?d'      # exact a4c7m7q2 shape (4.6e8)
+)
+for m in "${cmcc_muscle[@]}"; do
+  echo; echo "== CMCC mask: $m =="
+  $PY --hash "$HASH" -m "$m" --chars1 "$C1" -j "$JOBS" \
+      && { echo "FOUND-IN-CMCC-MASK $m"; exit 0; } || true
+done
+
 # 8-char lowercase is the leading hypothesis; on CPU it is not practical.
 writeup
 echo "== NOTE: wordlist + short masks exhausted without a hit. =="

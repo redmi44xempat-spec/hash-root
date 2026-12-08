@@ -74,6 +74,29 @@ function Invoke-Attack([string]$hash, [string]$pot) {
       }
     }
   }
+  # CMCC vendor charset (?1 = lowercase+digits; patterns k6d3npxa/a4c7m7q2)
+  $c21 = 'abcdefghijklmnopqrstuvwxyz0123456789'
+  $cmcc_masks = @(
+    '?1?1?1?1?1?1?1',      # 7 L+D    ~5.0e10
+    '?1?1?1?1?1?1?1?1',    # 8 L+D    ~2.8e12
+    '?l?d?l?d?l?l?l?l',    # k6d3npxa shape
+    '?l?d?l?d?l?d?l?d'     # a4c7m7q2 shape
+  )
+  foreach ($m in $cmcc_masks) {
+    Write-Host "`n== CMCC mask: $m (-1 lowercase+digits) =="
+    & $HCEXE -m 500 -a 3 $hash $m '-1' $c21 --potfile-path $pot --status --status-timer=30 -w 3
+    if (Test-Path $pot) {
+      foreach ($line in Get-Content $pot) {
+        $plain = $line.Substring($line.IndexOf(':') + 1)
+        if ($line.StartsWith($hash)) {
+          Write-Host "`n`n  ************************************"
+          Write-Host "  *** FOUND !!!  $plain"
+          Write-Host "  ************************************"
+          return $true
+        }
+      }
+    }
+  }
   return $false
 }
 

@@ -66,7 +66,17 @@ MASKS=(
   '?l?l?l?l?l?l?l?d'        # 7L1D     8.0e10
 )
 
+# CMCC vendor charset: lowercase + digits (observed patterns k6d3npxa, a4c7m7q2)
+C21='abcdefghijklmnopqrstuvwxyz0123456789'
+C2_MASKS=(
+  '?1?1?1?1?1?1?1'          # 7 chars L+D    perm of {l,d}   -> ~5.0e10
+  '?1?1?1?1?1?1?1?1'        # 8 chars L+D                      -> ~2.8e12
+  '?l?d?l?d?l?l?l?l'        # exact k6d3npxa shape              -> ~4.6e9
+  '?l?d?l?d?l?d?l?d'        # exact a4c7m7q2 shape              -> ~4.6e8
+)
+
 H1=$(head -1 "$HASHES_FILE")
+# stage A: plain lowercase/digit-only masks
 for m in "${MASKS[@]}"; do
   log "== mask: $m =="
   if hashcat -m 500 -a 3 "$H1" "$m" --potfile-path "$POT" \
@@ -78,11 +88,23 @@ for m in "${MASKS[@]}"; do
   # hashcat status shows progress; resume later with same command
 done
 
+# stage B: CMCC charset (?1 = lowercase+digits) + exact shape masks
+for m in "${C2_MASKS[@]}"; do
+  log "== CMCC mask: $m (-1 $C21) =="
+  if hashcat -m 500 -a 3 "$H1" "$m" -1 "$C21" --potfile-path "$POT" \
+       --status --status-timer=30 2>&1 | tee -a "$LOG" | grep -qE "Cracked|:$"; then
+    echo "******* FOUND (CMCC charset) !!! *******"
+    cat "$POT"
+    exit 0
+  fi
+  # hashcat status shows progress; resume later with same command
+done
+
 echo "=== second hash (20210511) ==="
 H2=$(sed -n 2p "$HASHES_FILE")
-for m in "${MASKS[@]}"; do
+for m in "${MASKS[@]}" "${C2_MASKS[@]}"; do
   log "== mask: $m (hash2) =="
-  if hashcat -m 500 -a 3 "$H2" "$m" --potfile-path "$POT.2" \
+  if hashcat -m 500 -a 3 "$H2" "$m" -1 "$C21" --potfile-path "$POT.2" \
        --status --status-timer=30 2>&1 | tee -a "$LOG" | grep -qE "Cracked|:$"; then
     echo "******* FOUND (hash2) !!! *******"
     cat "$POT.2"

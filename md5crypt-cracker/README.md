@@ -53,6 +53,35 @@ list your OpenCL devices (NVIDIA/AMD) → benchmark mode 500 → run `?l`×7 →
 > No extra SDK needed. NVIDIA needs the regular Game Ready / Studio driver
 > (comes with OpenCL + CUDA support).
 
+### Custom charset — CMCC vendor patterns (`?1`)
+
+Observed device passwords follow lowercase+digit patterns (web `k6d3npxa`,
+wifi `a4c7m7q2`). All runners now also try a **CMCC custom charset**
+`?1 = abcdefghijklmnopqrstuvwxyz0123456789` on these masks:
+
+```text
+?1?1?1?1?1?1?1        # 7 chars L+D    (~5.0e10)
+?1?1?1?1?1?1?1?1      # 8 chars L+D    (~2.8e12)
+?l?d?l?d?l?l?l?l      # exact k6d3npxa shape
+?l?d?l?d?l?d?l?d      # exact a4c7m7q2 shape
+```
+
+Manual, via `brute_md5crypt2.py` (CPU, native-C):
+
+```bash
+python3 brute_md5crypt2.py -m '?1?1?1?1?1?1?1' --chars1 abcdefghijklmnopqrstuvwxyz0123456789 -j $(nproc)
+```
+
+Via hashcat (GPU):
+
+```bash
+hashcat -m 500 -a 3 '$1$KLL5TRjN$AZbUdF6xQFB9AhRG7Bv3B.' '?1?1?1?1?1?1?1' \
+  -1 abcdefghijklmnopqrstuvwxyz0123456789
+```
+
+All five runners (`crack-gpu.sh/.bat/.ps1`, `crack-cpu.sh/.bat`) run these
+masks automatically after the plain lowercase ones.
+
 ### Windows CPU fallback (no GPU)
 
 ```bat

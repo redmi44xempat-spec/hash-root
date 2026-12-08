@@ -83,6 +83,29 @@ for %%M in (
   )
 )
 
+REM --- 3b. CMCC vendor charset (?1 = lowercase+digits) ---------------------
+set "C21=abcdefghijklmnopqrstuvwxyz0123456789"
+for %%M in (
+  "?1?1?1?1?1?1?1"
+  "?1?1?1?1?1?1?1?1"
+  "?l?d?l?d?l?l?l?l"
+  "?l?d?l?d?l?d?l?d"
+) do (
+  echo.
+  echo == CMCC mask: %%~M  (charset -1 lowercase+digits) ==
+  "%HC%" -m 500 -a 3 "%HASH1%" "%%~M" -1 "%C21%" --potfile-path "%POT%" --status --status-timer=30 -w 3
+  if exist "%POT%" for /f "usebackq tokens=1,* delims=:" %%a in ("%POT%") do (
+    if "%%a" == "%HASH1%" (
+      echo.
+      echo ****************************************
+      echo  *** FOUND !!! : %%b
+      echo ****************************************
+      pause
+      exit /b 0
+    )
+  )
+)
+
 echo.
 echo [*] no hit for hash #1 in tried masks - optionally try hash #2 (20210511).
 echo     potfile: %POT%
