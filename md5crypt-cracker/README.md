@@ -32,14 +32,16 @@ Same repo, no Linux needed. hashcat supports **all** GPUs via OpenCL/CUDA:
 NVIDIA (CUDA + OpenCL) and AMD (OpenCL, via `kfd`/amdgpu driver). Two options:
 
 ```bat
-:: 1) double-click, or from the root of the clone
-crack-gpu.bat
+:: from the clone root (recommended — same command as in the root README)
+run-gpu.bat
+::  - run-gpu.bat (repo root) delegates to crack-gpu.bat in this folder.
+::  - to use crack-gpu.bat directly:  cd md5crypt-cracker  then  crack-gpu.bat
 ```
 
-**or** PowerShell (full device info + both hashes):
+**or** PowerShell (full device info + both hashes) — from the clone root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File crack-gpu.ps1
+powershell -ExecutionPolicy Bypass -File md5crypt-cracker\crack-gpu.ps1
 ```
 
 `crack-gpu.bat`/`crack-gpu.ps1` will: auto-download hashcat 6.2.6 (needs

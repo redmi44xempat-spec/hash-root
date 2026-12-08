@@ -26,8 +26,12 @@ masks against both hashes. Result to `/tmp/wmc181_md5crypt.pot`.
 ```bat
 git clone https://github.com/redmi44xempat-spec/hash-root
 cd hash-root
-crack-gpu.bat        :: or: powershell -ExecutionPolicy Bypass -File md5crypt-cracker\crack-gpu.ps1
+run-gpu.bat          :: or: powershell -ExecutionPolicy Bypass -File md5crypt-cracker\crack-gpu.ps1
 ```
+`run-gpu.bat` (at the repo root) delegates to `md5crypt-cracker\crack-gpu.bat`.
+Note: `crack-gpu.bat` / `crack-gpu.ps1` live **inside** `md5crypt-cracker\`,
+not at the root — so run them from the root via `run-gpu.bat`, or
+`cd md5crypt-cracker` first and call them there.
 
 hashcat handles all GPUs (NVIDIA CUDA/OpenCL + AMD OpenCL); the scripts
 auto-download hashcat 6.2.6, list devices, benchmark, and run the masks.
