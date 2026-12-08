@@ -31,18 +31,16 @@ mixed masks against **both** real hashes, writing results to
 Same repo, no Linux needed. hashcat supports **all** GPUs via OpenCL/CUDA:
 NVIDIA (CUDA + OpenCL) and AMD (OpenCL, via `kfd`/amdgpu driver). Two options:
 
-```bat
-:: from the clone root (recommended — same command as in the root README)
-run-gpu.bat
-::  - run-gpu.bat (repo root) delegates to crack-gpu.bat in this folder.
-::  - to use crack-gpu.bat directly:  cd md5crypt-cracker  then  crack-gpu.bat
+```text
+git clone https://github.com/redmi44xempat-spec/hash-root
+cd hash-root
+.\run-gpu.bat          # Windows PowerShell (note the .\ prefix)
 ```
-
-**or** PowerShell (full device info + both hashes) — from the clone root:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File md5crypt-cracker\crack-gpu.ps1
-```
+- PowerShell requires the `.\` prefix to run a script from the current folder.
+- In classic **cmd.exe** you can just type `run-gpu.bat`.
+- Pure-PowerShell alternative:
+  `powershell -ExecutionPolicy Bypass -File md5crypt-cracker\crack-gpu.ps1`
+- `run-gpu.bat` (repo root) delegates to `crack-gpu.bat` in this folder.
 
 `crack-gpu.bat`/`crack-gpu.ps1` will: auto-download hashcat 6.2.6 (needs
 7-Zip for the `.7z`, or `choco install hashcat` / `winget install hashcat`) →

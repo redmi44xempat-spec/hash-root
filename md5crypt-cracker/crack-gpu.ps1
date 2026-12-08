@@ -1,5 +1,5 @@
 #==============================================================
-#  crack-gpu.ps1 — Windows GPU crack (AMD + NVIDIA), mode 500
+#  crack-gpu.ps1 ? Windows GPU crack (AMD + NVIDIA), mode 500
 #  Runs hashcat 6.2.6 (auto-downloads if missing), attacks both
 #  real WMC181 root hashes with 7-char+ masks.
 #  Usage:  powershell -ExecutionPolicy Bypass -File crack-gpu.ps1
@@ -15,7 +15,7 @@ $POT2  = Join-Path $env:TEMP 'wmc181_md5crypt2.pot'
 $VER   = '6.2.6'
 
 Write-Host '============================================================'
-Write-Host ' WMC181 md5crypt ($1$) GPU cracker  —  AMD + NVIDIA'
+Write-Host ' WMC181 md5crypt ($1$) GPU cracker  ?  AMD + NVIDIA'
 Write-Host '============================================================'
 ""
 

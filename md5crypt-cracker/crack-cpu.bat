@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM  crack-cpu.bat — Windows CPU fallback (no GPU needed)
+REM  crack-cpu.bat - Windows CPU fallback (no GPU needed)
 REM  Uses brute_md5crypt2.py native-C backend (auto:
 REM  gcc/mingw -> .dll, else pure-Python). Good for short masks.
 REM ============================================================

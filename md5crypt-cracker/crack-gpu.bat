@@ -1,11 +1,11 @@
 @echo off
 REM ============================================================
-REM  crack-gpu.bat — Windows one-shot GPU crack (AMD + NVIDIA)
+REM  crack-gpu.bat - Windows one-shot GPU crack (AMD + NVIDIA)
 REM  hashcat mode 500 (md5crypt), both real WMC181 root hashes.
 REM  Supports: NVIDIA (CUDA/OpenCL) and AMD (OpenCL) via hashcat.
 REM  Clone / extract -> double-click or:  crack-gpu.bat
 REM ============================================================
-setlocal EnableExtensions EnableDelayedExpansion
+setlocal EnableExtensions
 cd /d "%~dp0"
 set "POT=%TEMP%\wmc181_md5crypt.pot"
 set "HASHLIST=hashlist.txt"
