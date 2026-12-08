@@ -7,3 +7,8 @@ __pycache__/
 *.pyc
 .VSCode
 .idea
+
+# Windows: local hashcat binaries / extraction dirs
+hashcat.exe
+hashcat/
+*.pyx

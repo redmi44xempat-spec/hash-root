@@ -9,9 +9,7 @@ Target: TP-LINK WMC181 (CMCC) root console hash from firmware `etc/passwd`
 Status: dictionaries + 6× lowercase fully exhausted on CPU (0 hits) → password
 is ≥7 chars and needs GPU. Full detail in `md5crypt-cracker/README.md`.
 
-## GPU one-shot (recommended) — clone → run → answer
-
-On an NVIDIA box (Ubuntu; RTX 3090 works great):
+## GPU one-shot — Linux (any NVIDIA / RTX 3090)
 
 ```bash
 git clone https://github.com/redmi44xempat-spec/hash-root
@@ -23,11 +21,30 @@ bash run-gpu.sh
 hashcat if missing, benchmarks mode 500, then runs `?l`×7 → `?l`×8 → mixed
 masks against both hashes. Result to `/tmp/wmc181_md5crypt.pot`.
 
+## GPU one-shot — Windows (AMD **and** NVIDIA)
+
+```bat
+git clone https://github.com/redmi44xempat-spec/hash-root
+cd hash-root
+crack-gpu.bat        :: or: powershell -ExecutionPolicy Bypass -File md5crypt-cracker\crack-gpu.ps1
+```
+
+hashcat handles all GPUs (NVIDIA CUDA/OpenCL + AMD OpenCL); the scripts
+auto-download hashcat 6.2.6, list devices, benchmark, and run the masks.
+Result to `%TEMP%\wmc181_md5crypt.pot`. For AMD, install the current
+Adrenalin driver (ships OpenCL).
+
 ## CPU fallback (no GPU)
 
 ```bash
+# Linux
 cd md5crypt-cracker
 bash crack-cpu.sh $(nproc)
+```
+```bat
+:: Windows
+cd md5crypt-cracker
+crack-cpu.bat
 ```
 
 ## Structure

@@ -220,18 +220,22 @@ class NativeBackend:
         self.quiet = quiet
 
     def _find_gcc(self):
-        for name in ("gcc", "cc"):
+        for name in ("gcc", "cc", "gcc.exe", "x86_64-w64-mingw32-gcc.exe", "cc.exe"):
             p = shutil.which(name)
             if p:
                 return p
         return None
+
+    @staticmethod
+    def _lib_suffix() -> str:
+        return ".dll" if os.name == "nt" else ".so"
 
     def _build(self, cache: Path):
         gcc = self._find_gcc()
         if gcc is None:
             return False
         src = cache.with_suffix(".c")
-        so = cache.with_suffix(".so")
+        so = cache.with_suffix(self._lib_suffix())
         if src.exists():
             cur = src.read_text(errors="replace")
         else:
@@ -243,7 +247,11 @@ class NativeBackend:
                 so.unlink()
         if so.exists():
             return True
-        cmd = [gcc, "-O3", "-march=native", "-shared", "-fPIC", "-o", str(so), str(src)]
+        if os.name == "nt":
+            # Windows (MinGW/gcc): shared DLL, no -fPIC/-march=native needed
+            cmd = [gcc, "-O2", "-shared", "-o", str(so), str(src)]
+        else:
+            cmd = [gcc, "-O3", "-march=native", "-shared", "-fPIC", "-o", str(so), str(src)]
         if not self.quiet:
             print(f"[*] compiling native backend: {' '.join(cmd)}", flush=True)
         try:
@@ -265,7 +273,7 @@ class NativeBackend:
         if not self._build(cache):
             return False
         try:
-            lib = ctypes.CDLL(str(cache.with_suffix(".so")))
+            lib = ctypes.CDLL(str(cache.with_suffix(self._lib_suffix())))
         except OSError:
             return False
         # signatures
@@ -720,9 +728,10 @@ def run_hashcat(target: str, mask: str | None, custom: dict):
     import shutil as _sh
     import subprocess as _sp
 
-    hc = _sh.which("hashcat") or _sh.which("hashcat.bin")
+    hc = _sh.which("hashcat") or _sh.which("hashcat.bin") or _sh.which("hashcat.exe")
     if hc is None:
-        for cand in ["/tmp/uv-venv/hashcat/hashcat/hashcat.bin", "/usr/local/bin/hashcat"]:
+        for cand in ["/tmp/uv-venv/hashcat/hashcat/hashcat.bin", "/usr/local/bin/hashcat",
+                     r"C:\hashcat\hashcat.exe", r"C:\hashcat-6.2.6\hashcat.exe"]:
             if os.path.exists(cand):
                 hc = cand
                 break

@@ -26,19 +26,58 @@ bash md5crypt-cracker/crack-gpu.sh
 mixed masks against **both** real hashes, writing results to
 `/tmp/wmc181_md5crypt.pot`. Logo & status snapshot on the console.
 
+## Quickstart — Windows GPU (AMD **and** NVIDIA)
+
+Same repo, no Linux needed. hashcat supports **all** GPUs via OpenCL/CUDA:
+NVIDIA (CUDA + OpenCL) and AMD (OpenCL, via `kfd`/amdgpu driver). Two options:
+
+```bat
+:: 1) double-click, or from the root of the clone
+crack-gpu.bat
+```
+
+**or** PowerShell (full device info + both hashes):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File crack-gpu.ps1
+```
+
+`crack-gpu.bat`/`crack-gpu.ps1` will: auto-download hashcat 6.2.6 (needs
+7-Zip for the `.7z`, or `choco install hashcat` / `winget install hashcat`) →
+list your OpenCL devices (NVIDIA/AMD) → benchmark mode 500 → run `?l`×7 →
+`?l`×8 → mixed masks against **both** real hashes, writing results to
+`%TEMP%\wmc181_md5crypt.pot`.
+
+> **AMD on Windows note:** install current AMD driver (Adrenalin), which ships
+> an OpenCL runtime. hashcat will then see `AMD/ATI` devices in `hashcat -I`.
+> No extra SDK needed. NVIDIA needs the regular Game Ready / Studio driver
+> (comes with OpenCL + CUDA support).
+
+### Windows CPU fallback (no GPU)
+
+```bat
+crack-cpu.bat
+```
+
+Uses `brute_md5crypt2.py` — on Windows it auto-detects `gcc`/MinGW and builds
+the native backend as a `.dll` (falls back to pure Python if no compiler).
+
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `crack-gpu.sh`         | **one-shot GPU runner (recommended)** — clone → run → answer |
-| `crack-cpu.sh`         | one-shot CPU runner: wordlists → short masks (no GPU needed) |
-| `brute_md5crypt2.py`   | optimized cracker (CPU native-C + GPU hashcat) |
+| `crack-gpu.sh`         | **Linux/GPU one-shot (hashcat)** — clone → run → answer |
+| `crack-gpu.bat`        | Windows GPU one-shot (hashcat, AMD+NVIDIA) |
+| `crack-gpu.ps1`        | Windows GPU one-shot, PowerShell, both hashes + devices |
+| `crack-cpu.sh`         | Linux CPU runner: wordlists → short masks (no GPU needed) |
+| `crack-cpu.bat`        | Windows CPU runner (native-C → .dll, or pure-Python) |
+| `brute_md5crypt2.py`   | optimized cracker (CPU native-C + GPU hashcat), cross-platform |
 | `brute_md5crypt.py`    | simpler pure-Python cracker (fallback, ~220 H/s/core) |
 | `brute_md5crypt_onefile.py` | pure-Python one-file (easiest to paste into moLab/marimo) |
 | `md5crypt.py`          | verified pure-Python MD5-crypt core |
 | `md5c2.c`              | native C backend source (embedded in brute_md5crypt2.py) |
 | `root.hash`            | target hash #1 (passwd line) |
-| `hashlist.txt`         | both real hashes for hashcat / crack-gpu.sh |
+| `hashlist.txt`         | both real hashes for hashcat / crack-gpu.* |
 
 The MD5-crypt implementation was verified **byte-for-byte** against:
 `openssl passwd -1`, passlib, and the canonical FreeBSD md5crypt.c structure.
